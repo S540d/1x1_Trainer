@@ -383,7 +383,11 @@ export function useGameLogic({
 
     // In CREATIVE and CHALLENGE modes, randomize answer mode each question
     // NUMBER_SEQUENCE only available when asking for result (questionPart === 2)
-    let newAnswerMode = gameState.answerMode;
+    // Ohne Zufallsmodus gilt prev.answerMode im Updater, nicht gameState aus der
+    // Closure: generateQuestion läuft per setTimeout aus startNewRound, die
+    // Closure kennt einen gerade per changeAnswerMode gesetzten Modus noch nicht
+    // und hat ihn früher wieder überschrieben (#426).
+    let newAnswerMode: AnswerMode | null = null;
     if (
       effectiveDifficulty === DifficultyMode.CREATIVE ||
       effectiveDifficulty === DifficultyMode.CHALLENGE
@@ -402,7 +406,7 @@ export function useGameLogic({
       operation: selectedOp,
       userAnswer: '',
       questionPart: newQuestionPart,
-      answerMode: newAnswerMode,
+      answerMode: newAnswerMode ?? prev.answerMode,
       lastAnswerCorrect: null,
       isAnswerChecked: false,
       selectedChoice: null,
