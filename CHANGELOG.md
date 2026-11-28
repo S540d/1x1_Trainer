@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- 🔒 `scripts/build-android-local.sh` liest den erwarteten SHA1 des Upload-Keys aus `EXPECTED_SHA1` bzw. `expected-sha1.txt` neben dem Keystore statt ihn hart zu codieren (#434)
 - 🔒 `uuid` für `xcode` per `overrides` auf `^11.1.1` gepinnt (Build-Tooling, Dependabot medium). `node-forge` steht auf `testing` bereits auf 1.4.3 und schließt die node-forge-Alerts mit dem nächsten Release nach `main`
+
+### Changed
+
+- 🧹 ESLint 10 (Flat Config, `eslint.config.mjs`) mit `react-hooks/rules-of-hooks` und `@typescript-eslint`, läuft in der CI (`code-quality`) und im pre-push-Hook; die nie wirksame `.eslintrc.js` entfällt (#434)
 
 ## [1.7.0] - 2026-11-04
 

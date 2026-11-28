@@ -6,3 +6,11 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 echo "✅ Formatting check passed!"
+
+echo "🔍 Running ESLint..."
+npm run lint
+if [ $? -ne 0 ]; then
+  echo "❌ ESLint errors found. Run 'npm run lint' for details."
+  exit 1
+fi
+echo "✅ ESLint passed!"

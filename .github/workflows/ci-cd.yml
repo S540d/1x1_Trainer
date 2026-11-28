@@ -80,6 +80,11 @@ jobs:
       - name: TypeScript Type Check
         run: npx tsc --noEmit
 
+      # ESLint (#434): blockiert bei Fehlern (u. a. react-hooks/rules-of-hooks),
+      # Warnungen bleiben sichtbar, brechen aber nicht.
+      - name: ESLint
+        run: npm run lint
+
   # ============================================================================
   # JOB 2: Jest Tests
   # ============================================================================
