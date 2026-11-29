@@ -177,6 +177,7 @@ vollständig in `docs/ARCHITECTURE.md#feature-notes` (ausgelagert, Issue
 - ✅ **Paketname-Diskrepanz gelöst** (Issue #233 / PR #244) — `app.config.js` mit `APP_PACKAGE` env-var
 - ✅ **Orientation auf `"default"` gesetzt** (Issue #235 / PR #243) — Tablet/Foldable Landscape-Support
 - ✅ **Prettier + pre-push Hook** (Issue #220 / PR #246) — einheitliches Code-Formatting
+- ✅ **ESLint 10 Flat Config** (Issue #434) — `npm run lint` in CI + pre-push; Fehler nur für echte Fehlerklassen (u. a. `rules-of-hooks`), Rest Warnungen. Bewusst ohne `eslint-plugin-react` (kein ESLint-10-Support)
 - ✅ **Mehrere Kinderprofile** (Issue #187 / PR #247) — bis zu 6 Profile, je eigene Spieldaten
 - ✅ **Wochenrückblick + Empty-States im Eltern-Dashboard** (Issue #277 1d/2d / PR #279) — „(Beta)"-Label entfernt
 - ✅ **Large-Screen-Kompatibilität `resizeableActivity`** (Issue #275 / PR #280) — Code-Fix erledigt, letzter Schritt (Neubuild + AAB-Upload an den Play Store) bleibt manuell
