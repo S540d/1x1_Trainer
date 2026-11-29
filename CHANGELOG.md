@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- 🐛 `useGameLogic`: `generateQuestion` setzte einen gerade per `changeAnswerMode` gewählten Antwortmodus aus einer veralteten Closure wieder auf den alten Wert zurück. Die App selbst ruft `changeAnswerMode` derzeit nicht auf, für Nutzer war der Fehler also nicht sichtbar. Damit laufen die drei bisher übersprungenen Tests wieder (#426)
+
+### Tests
+
+- 🧪 Hook-Tests für `useBadges` (Laden, Profilwechsel, `cancelled`-Flag, Freischalten) und Fehler-/Migrationspfade in `storage.ts`; Coverage 96,5/90,9/96,0/97,8, Schwellen auf 95/89/95/96 angehoben (#426)
+
 ### Security
 
 - 🔒 `uuid` für `xcode` per `overrides` auf `^11.1.1` gepinnt (Build-Tooling, Dependabot medium). `node-forge` steht auf `testing` bereits auf 1.4.3 und schließt die node-forge-Alerts mit dem nächsten Release nach `main`

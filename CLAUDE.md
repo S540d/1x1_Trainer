@@ -66,7 +66,7 @@ npm run test:coverage # Coverage
 - `@testing-library/react` (nicht react-native)
 - `window.getComputedStyle` funktioniert für RN-Styles (jsdom + RNW)
 
-**Coverage-Schwellen (Stand 2026-09-08):** statements 88 / branches 83 / functions 83 / lines 89 — nach dem `App.tsx`-Split angehoben (Issue #357 Punkt 1), da die ausgelagerte Logik jetzt in `hooks/`/`utils/` liegt und damit in `collectCoverageFrom` fällt. `App.tsx` selbst wird weiterhin nicht gemessen — **Logik, die aus `App.tsx` in Hooks wandert, braucht deshalb eigene Tests**, sonst fällt die globale Coverage.
+**Coverage-Schwellen (Stand 2026-11-28):** statements 95 / branches 89 / functions 95 / lines 96 — zuletzt mit #426 angehoben (Hook-Tests `useBadges`, Fehler-/Migrationspfade `storage.ts`); vorher 88/83/83/89 nach dem `App.tsx`-Split (Issue #357 Punkt 1), da die ausgelagerte Logik jetzt in `hooks/`/`utils/` liegt und damit in `collectCoverageFrom` fällt. `App.tsx` selbst wird weiterhin nicht gemessen — **Logik, die aus `App.tsx` in Hooks wandert, braucht deshalb eigene Tests**, sonst fällt die globale Coverage.
 
 ### Jest-Konfiguration — Fallstricke
 
