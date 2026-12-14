@@ -148,7 +148,8 @@ es nicht mehr (`build-android.yml` entfernt); `npm run build:android` ruft
 
 Jest with `jest.config.js`; tests sit beside their sources. `npm test` runs the
 suite, `npm run test:coverage` produces the report. `scripts/validate-release.sh`
-gates a release build.
+is outdated and not called anywhere (cleanup: #457); release checks run in
+the pre-commit hook and `ci-cd.yml`.
 
 ## Dependency Upgrades
 
@@ -161,13 +162,39 @@ verlassen, da diese in der CI/Remote-Umgebung durch den Proxy blockiert
 werden können (nur `registry.npmjs.org` erreichbar, nicht `exp.host`).
 Nach jedem Schritt `npx expo config --type public` gegen Warnungen prüfen.
 
-### Bekannte offene npm-audit-Findings (Issue #276)
+Lokal am Mac funktionieren `npx expo install --fix`, `npx expo install --check`
+und `npx expo-doctor` (so beim SDK-58-Upgrade, #423/#454). Dabei beachten:
 
-`npm audit` zeigt dauerhaft moderate Vulnerabilities, unabhängig von der
-installierten SDK-Version — Root-Ursache ist `uuid <11.1.1` als transitive
-Build-Time-Dependency von `xcode` → `@expo/config-plugins`. Betrifft nur
-Prebuild/Config-Plugins, nicht den ausgelieferten App-Code; Fix liegt
-upstream bei Expo. Volle Diagnose: `docs/private/INCIDENTS.md`.
+- **`@react-native-async-storage/async-storage` bleibt auf 3.x** (seit #333).
+  `bundledNativeModules.json` nennt 2.2.0, `--fix` würde einen Major-Downgrade
+  mit anderem Speicherort vornehmen. Deshalb steht das Paket in
+  `expo.install.exclude` (`package.json`).
+- **Native Peer-Abhängigkeiten** direkt installieren, wenn `expo-doctor` sie
+  meldet (SDK 58: `expo-asset` für `expo-audio`), sonst droht ein Absturz im
+  Release-Build.
+- **Config-Schema:** SDK 58 lehnt `newArchEnabled`, `android.jsEngine` und
+  `android.edgeToEdgeEnabled` ab (New Architecture, Hermes und Edge-to-Edge
+  sind fest).
+- **TypeScript 6** lädt `@types/*` nicht mehr automatisch und verlangt in
+  ts-jest ein `rootDir` → `tsconfig.json` setzt `rootDir: "."` und
+  `types: ["jest", "node"]`, `@types/node` ist direkte devDependency.
+- Der verbleibende `expo-doctor`-Hinweis „app.config.js nutzt app.json nicht“
+  ist ein Fehlalarm: `app.config.js` liest `app.json` per `require`.
+
+### Bekannte offene npm-audit-Findings
+
+Das Audit-Gate (`scripts/audit-gate.mjs`, CI-Job „Security Audit") blockiert
+ab `high`; befristete Ausnahmen stehen in `.audit-allowlist.json` (seit SDK 58
+leer). `npm audit` zeigt weiterhin moderate Findings in `glob`/`minimatch`,
+transitiv über Jest bzw. Expo-Build-Tooling, nicht im App-Bundle.
+
+- `uuid <11.1.1` (früher Issue #276) ist per `overrides` für `xcode` auf
+  `^11.1.1` gepinnt.
+- `zod` (GHSA-mrhx-c7xc-m3w5, high): `expo@58` bringt es nicht mehr mit; die
+  Restquelle `eslint-plugin-react-hooks` wird per `overrides` auf `zod ^4.6.6`
+  gehoben (vom Plugin unterstützter Bereich `^3.25 || ^4`).
+
+Volle Diagnose früherer Fälle: `docs/private/INCIDENTS.md`.
 
 ## Android Config Plugins
 
