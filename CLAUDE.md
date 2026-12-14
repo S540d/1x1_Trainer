@@ -48,7 +48,8 @@ Beim Erhöhen der Version IMMER alle drei Stellen aktualisieren:
 
 - **APK (Test):** Lokaler Build wieder lauffähig seit expo-audio-Migration (Issue #214, PR #215). **Wichtig: JDK 17 verwenden** (`export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`) — Default-Java ist 21/25 und bricht den Gradle-Build.
 - **Lokaler AAB mit Store-Paketname:** `APP_PACKAGE=com.sven4321.trainer1x1 npx expo prebuild --platform android --clean && cd android && ./gradlew bundleRelease` — `app.config.js` injiziert den Paketnamen automatisch (Issue #233, PR #244 ✅)
-- **AAB (Play Store):** `./scripts/build-android-local.sh` (PR #409) — fragt das Keystore-Passwort ab, prüft Paketname/versionCode/Upload-Key und legt AAB + `mapping.txt` in `aab-archive/` ab. Die Mapping-Datei steckt zusätzlich im AAB (`BUNDLE-METADATA/.../proguard.map`) und wird von der Play Console automatisch übernommen — kein manueller Upload nötig. Android-Builds laufen ausschließlich lokal auf dem Mac (CI-Workflow `build-android.yml` entfernt).
+- **AAB (Play Store):** `./scripts/build-android-local.sh` (PR #409) — fragt das Keystore-Passwort ab, prüft Paketname/versionCode/Upload-Key und legt AAB + `mapping.txt` in `aab-archive/` ab. Die Mapping-Datei steckt zusätzlich im AAB (`BUNDLE-METADATA/.../proguard.map`) und wird von der Play Console automatisch übernommen — kein manueller Upload nötig. Android-Builds laufen ausschließlich lokal auf dem Mac (CI-Workflow `build-android.yml` entfernt). Der erwartete Upload-Key-SHA1 kommt aus `expected-sha1.txt` **neben dem Keystore** (eine Zeile, nie ins Repo) oder aus `EXPECTED_SHA1`; fehlt beides, bricht das Skript ab. Gegenprüfen lässt sich der Wert ohne Passwort am letzten AAB: `keytool -printcert -jarfile aab-archive/<letztes>.aab`.
+- **Nach `./scripts/bump-version.sh`:** das Skript formatiert Arrays in `app.json` um → `npx prettier --write app.json`, damit nur `version`/`versionCode` im Diff bleiben.
 - **Gerätetest-APK neben der Store-App:** `npx expo prebuild --platform android --clean` **ohne** `APP_PACKAGE` + `cd android && ./gradlew assembleRelease` → Dev-Paket `com.devsven.x1x1trainer`, Debug-Key, R8 aktiv. Installiert sich parallel zur Store-App (kein Deinstallieren, keine Datenverluste). Auf dem Nexus 6 hängt `adb install` an der Play-Protect-Prüfung → `adb push` nach `/data/local/tmp` + `adb shell pm install -r`, ggf. einige Minuten warten.
 
 ---
@@ -76,12 +77,12 @@ npm run test:coverage # Coverage
 
 ---
 
-## Aktueller Stand (2026-11-04)
+## Aktueller Stand (2026-12-14)
 
-- Version: **1.7.0** / versionCode 36 — Play-Store-Rollout gestartet 2026-11-04 (30 %), Tag `v1.7.0`
+- Version: **1.8.0** / versionCode 37 (Expo SDK 58, RN 0.88, React 19.3, TS 6.0) — gestaffelter Play-Store-Rollout gestartet 2026-12-14, Tag `v1.8.0`
 - Release-Historie: `CHANGELOG.md`; Merge-Historie: `git log`
-- **Nächstes Release 1.8.0 = Expo SDK 58 (#423)** — erst starten, wenn der 1.7.0-Rollout bei 100 % ist und Android Vitals unauffällig sind (neues Release bricht Teil-Rollout ab). Voraussetzung Node 22 in allen Workflows: #436
-- Offene Issues (Details in GitHub): #276, #277, #294, #295, #416, #419, #423 (SDK 58), #426 (Coverage)
+- Vor dem nächsten Release: 1.8.0-Rollout bei 100 % und Android Vitals unauffällig abwarten (neues Release bricht Teil-Rollout ab)
+- Offene Issues (Details in GitHub): #277, #294, #416, #419, #440 (Node 26), #457 (`validate-release.sh` veraltet)
 - Diagnostizierte, bereits gelöste Vorfälle (Kalendereintrags-Generator #382, WelcomeScreen-Redesign #380, CI-Break #368/#369, Code-Audit #357, R8/ProGuard-Bestätigung u. a.): `docs/private/INCIDENTS.md`
 
 ---
@@ -147,8 +148,8 @@ npm run test:coverage # Coverage
 - **Expo-Pakete in Jest:** Neue Pakete immer in `transformIgnorePatterns` **und** `moduleNameMapper` eintragen
 - **expo-audio statt expo-av** (Issue #214 / PR #215): expo-av brach auf SDK 55. **JDK 17 zwingend** für `./gradlew assembleRelease`. Diagnose: `docs/private/INCIDENTS.md`
 - **Node-Version:** alle Workflows auf Node 22 (= `engines.node`); ab SDK 58/RN 0.88 ist Node 20 nicht mehr unterstützt. Bei SDK-Upgrades `engines` von `react-native`/`expo` gegen alle `node-version`-Stellen prüfen, nicht nur `ci-cd.yml`
-- **Expo-SDK-Upgrades:** immer in Einzelschritten fahren, nicht `expo install --fix` verlassen (Proxy blockiert `exp.host`). Details: `docs/ARCHITECTURE.md#dependency-upgrades`
-- **npm-audit zeigt dauerhaft moderate Findings** (`uuid` transitiv über `@expo/config-plugins`, Issue #276) — kein App-Code betroffen. Diagnose: `docs/private/INCIDENTS.md`
+- **Expo-SDK-Upgrades:** immer in Einzelschritten fahren; `expo install --fix` funktioniert lokal am Mac, in Remote-Sessions ggf. nicht (Proxy blockiert `exp.host`). `async-storage` bleibt auf 3.x (`expo.install.exclude`), `--fix` würde auf die gebündelte 2.x zurückstufen. Details inkl. SDK-58-Fallstricke: `docs/ARCHITECTURE.md#dependency-upgrades`
+- **npm audit:** Audit-Gate blockiert ab `high`, Ausnahmen nur befristet in `.audit-allowlist.json` (aktuell leer). Moderate Restbefunde (`glob`/`minimatch` über Jest/Build-Tooling) betreffen keinen App-Code. Details: `docs/ARCHITECTURE.md#bekannte-offene-npm-audit-findings`
 - **`android/` ist nicht versioniert** — Manifest-Änderungen nur über Expo-Config-Plugins (`plugins/withResizeableActivity.js`). Details: `docs/ARCHITECTURE.md#android-config-plugins`
 
 ---
@@ -182,7 +183,6 @@ vollständig in `docs/ARCHITECTURE.md#feature-notes` (ausgelagert, Issue
 - ✅ **Wochenrückblick + Empty-States im Eltern-Dashboard** (Issue #277 1d/2d / PR #279) — „(Beta)"-Label entfernt
 - ✅ **Large-Screen-Kompatibilität `resizeableActivity`** (Issue #275 / PR #280) — Code-Fix erledigt, letzter Schritt (Neubuild + AAB-Upload an den Play Store) bleibt manuell
 - ✅ **Lernreise / Reihen-Meisterschaft** (Issue #277 1a / PR #281) — Malreihen-Landkarte mit Bronze/Silber/Gold
-- Größere Dependency-Updates verschoben: react-native 0.84, react 19.2.4, async-storage 3.x
 - Reanimated wurde durch `Animated` core ersetzt (Web-Kompatibilität) — Issue #131
 
 ## Sound-Effekte / Mehrere Kinderprofile
