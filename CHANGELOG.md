@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-14
+
 ### Fixed
 
 - 🐛 `useGameLogic`: `generateQuestion` setzte einen gerade per `changeAnswerMode` gewählten Antwortmodus aus einer veralteten Closure wieder auf den alten Wert zurück. Die App selbst ruft `changeAnswerMode` derzeit nicht auf, für Nutzer war der Fehler also nicht sichtbar. Damit laufen die drei bisher übersprungenen Tests wieder (#426)
