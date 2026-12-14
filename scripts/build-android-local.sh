@@ -22,11 +22,16 @@ fi
 
 STORE_PACKAGE="com.sven4321.trainer1x1"
 KEY_ALIAS="1x1-trainer-key"
-EXPECTED_SHA1="3F:1F:1E:16:56:BB:01:36:40:50:76:E8:44:73:9D:01:A3:B8:D4:78"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 KEYSTORE_PATH="${KEYSTORE_PATH:-$ROOT/../Keystore/Keystore_1x1_trainer/1x1-trainer-key.keystore}"
+# Erwarteter SHA1 des Upload-Keys (#434): nicht im Repo, sondern per Env-Var
+# EXPECTED_SHA1 oder aus einer Datei neben dem Keystore (eine Zeile, Format AA:BB:…).
+# Der Wert ist kein Secret, trifft aber das Fingerprint-Pattern des Security-Scans.
+EXPECTED_SHA1_FILE="${EXPECTED_SHA1_FILE:-$(dirname "$KEYSTORE_PATH")/expected-sha1.txt}"
+EXPECTED_SHA1="${EXPECTED_SHA1:-$(tr -d '[:space:]' < "$EXPECTED_SHA1_FILE" 2>/dev/null || true)}"
+[ -n "$EXPECTED_SHA1" ] || { echo "❌ Erwarteter SHA1 fehlt: EXPECTED_SHA1 setzen oder $EXPECTED_SHA1_FILE anlegen (keytool -list -v … | grep SHA1)"; exit 1; }
 
 export JAVA_HOME="${JAVA_HOME_17:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}"
 export PATH="$JAVA_HOME/bin:$PATH"

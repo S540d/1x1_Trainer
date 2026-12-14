@@ -983,13 +983,18 @@ describe('useGameLogic Hook', () => {
       expect(result.current.gameState.score).toBe(0);
     });
 
-    // Note: Skipping this test due to async timing issues with fake timers
-    // The functionality is covered by other tests that verify choice selection works
-    it.skip('should check answer for multiple choice mode', () => {
+    // Früher it.skip ("async timing"). Tatsächliche Ursache (#426): generateQuestion
+    // setzte answerMode aus einer veralteten Closure zurück auf INPUT. Zusätzlich
+    // braucht checkAnswer ein eigenes act(), um das gesetzte selectedChoice zu sehen.
+    it('should check answer for multiple choice mode', () => {
       const { result } = renderHook(() => useGameLogic(defaultProps));
 
       act(() => {
         result.current.changeAnswerMode(AnswerMode.MULTIPLE_CHOICE);
+      });
+      // Eigener act(): startNewRound plant generateQuestion per setTimeout im
+      // State-Updater – der Timer existiert erst nach dem Render des ersten act().
+      act(() => {
         jest.runAllTimers();
       });
 
@@ -997,6 +1002,8 @@ describe('useGameLogic Hook', () => {
 
       act(() => {
         result.current.handleChoiceClick(correctAnswer);
+      });
+      act(() => {
         result.current.checkAnswer();
       });
 
@@ -1004,13 +1011,18 @@ describe('useGameLogic Hook', () => {
       expect(result.current.gameState.score).toBe(1);
     });
 
-    // Note: Skipping this test due to async timing issues with fake timers
-    // The functionality is covered by other tests that verify choice selection works
-    it.skip('should check answer for number sequence mode', () => {
+    // Früher it.skip ("async timing"). Tatsächliche Ursache (#426): generateQuestion
+    // setzte answerMode aus einer veralteten Closure zurück auf INPUT. Zusätzlich
+    // braucht checkAnswer ein eigenes act(), um das gesetzte selectedChoice zu sehen.
+    it('should check answer for number sequence mode', () => {
       const { result } = renderHook(() => useGameLogic(defaultProps));
 
       act(() => {
         result.current.changeAnswerMode(AnswerMode.NUMBER_SEQUENCE);
+      });
+      // Eigener act(): startNewRound plant generateQuestion per setTimeout im
+      // State-Updater – der Timer existiert erst nach dem Render des ersten act().
+      act(() => {
         jest.runAllTimers();
       });
 
@@ -1018,6 +1030,8 @@ describe('useGameLogic Hook', () => {
 
       act(() => {
         result.current.handleChoiceClick(correctAnswer);
+      });
+      act(() => {
         result.current.checkAnswer();
       });
 
@@ -1906,13 +1920,18 @@ describe('useGameLogic Hook', () => {
       expect(result.current.gameState.selectedChoice).toBe(42);
     });
 
-    // Note: Skipping this test due to async timing issues with fake timers
-    // The functionality is covered by "should set selectedChoice" test
-    it.skip('should not modify selectedChoice if already checked', () => {
+    // Früher it.skip ("async timing"). Tatsächliche Ursache (#426): generateQuestion
+    // setzte answerMode aus einer veralteten Closure zurück auf INPUT. Zusätzlich
+    // braucht checkAnswer ein eigenes act(), um das gesetzte selectedChoice zu sehen.
+    it('should not modify selectedChoice if already checked', () => {
       const { result } = renderHook(() => useGameLogic(defaultProps));
 
       act(() => {
         result.current.changeAnswerMode(AnswerMode.MULTIPLE_CHOICE);
+      });
+      // Eigener act(): startNewRound plant generateQuestion per setTimeout im
+      // State-Updater – der Timer existiert erst nach dem Render des ersten act().
+      act(() => {
         jest.runAllTimers();
       });
 
@@ -1920,6 +1939,8 @@ describe('useGameLogic Hook', () => {
 
       act(() => {
         result.current.handleChoiceClick(correctAnswer);
+      });
+      act(() => {
         result.current.checkAnswer();
       });
 

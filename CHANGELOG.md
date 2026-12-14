@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-14
+
+### Fixed
+
+- 🐛 `useGameLogic`: `generateQuestion` setzte einen gerade per `changeAnswerMode` gewählten Antwortmodus aus einer veralteten Closure wieder auf den alten Wert zurück. Die App selbst ruft `changeAnswerMode` derzeit nicht auf, für Nutzer war der Fehler also nicht sichtbar. Damit laufen die drei bisher übersprungenen Tests wieder (#426)
+
+### Tests
+
+- 🧪 Hook-Tests für `useBadges` (Laden, Profilwechsel, `cancelled`-Flag, Freischalten) und Fehler-/Migrationspfade in `storage.ts`; Coverage 96,5/90,9/96,0/97,8, Schwellen auf 95/89/95/96 angehoben (#426)
+
+### Security
+
+- 🔒 `zod`-Befund GHSA-mrhx-c7xc-m3w5 (high) beseitigt: `expo@58` bringt kein zod mehr mit, die verbleibende Quelle `eslint-plugin-react-hooks` wird per `overrides` auf `zod ^4.6.6` gehoben (vom Plugin offiziell unterstützt). `.audit-allowlist.json` ist leer (#423, #434)
+- 🔒 `scripts/build-android-local.sh` liest den erwarteten SHA1 des Upload-Keys aus `EXPECTED_SHA1` bzw. `expected-sha1.txt` neben dem Keystore statt ihn hart zu codieren (#434)
+- 🔒 `uuid` für `xcode` per `overrides` auf `^11.1.1` gepinnt (Build-Tooling, Dependabot medium). `node-forge` steht auf `testing` bereits auf 1.4.3 und schließt die node-forge-Alerts mit dem nächsten Release nach `main`
+
+### Changed
+
+- ⬆️ **Expo SDK 58** (React Native 0.88, React 19.3, TypeScript 6.0); alle `expo-*`-Pakete über `npx expo install --fix`. `expo-asset` als fehlende native Peer-Abhängigkeit von `expo-audio` direkt installiert. `app.json`: `newArchEnabled`, `android.jsEngine` und `android.edgeToEdgeEnabled` entfernt (vom SDK-58-Schema nicht mehr akzeptiert; New Architecture, Hermes und Edge-to-Edge sind fest). `tsconfig.json` setzt für TS 6 `rootDir` und `types` explizit. `@react-native-async-storage/async-storage` bleibt bewusst auf 3.x (`expo.install.exclude`) (#423)
+- 🧹 ESLint 10 (Flat Config, `eslint.config.mjs`) mit `react-hooks/rules-of-hooks` und `@typescript-eslint`, läuft in der CI (`code-quality`) und im pre-push-Hook; die nie wirksame `.eslintrc.js` entfällt (#434)
+
 ## [1.7.0] - 2026-11-04
 
 ### Added

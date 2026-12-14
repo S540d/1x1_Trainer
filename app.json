@@ -2,11 +2,10 @@
   "expo": {
     "name": "1x1 Trainer",
     "slug": "1x1-trainer",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
@@ -15,9 +14,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "versionCode": 36,
-      "jsEngine": "hermes",
-      "edgeToEdgeEnabled": true,
+      "versionCode": 37,
       "predictiveBackGestureEnabled": false,
       "intentFilters": [
         {
