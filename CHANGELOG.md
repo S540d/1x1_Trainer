@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - ✨ Nach einer falschen Antwort steht jetzt die richtige Lösung in der Aufgabe („7 × 8 = 56“), die eigene Eingabe klein und durchgestrichen darüber. Bisher färbte sich bei Zahleneingabe nur die Karte rot (#466)
 
+### Security
+
+- 🔒 Neue high-Befunde in indirekten Abhängigkeiten beseitigt: `node-forge` 1.7.0, `js-yaml` 3.16.1/4.4.1, `ws` 7.5.16/8.23.4; `parse5` für `jsdom` und `@types/jsdom` per `overrides` auf `^8.1.1` (nur Testumgebung)
+
 ## [1.8.0] - 2026-12-14
 
 ### Fixed
