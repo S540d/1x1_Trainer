@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- ✨ Nach einer falschen Antwort steht jetzt die richtige Lösung in der Aufgabe („7 × 8 = 56“), die eigene Eingabe klein und durchgestrichen darüber. Bisher färbte sich bei Zahleneingabe nur die Karte rot (#466)
+
 ## [1.8.0] - 2026-12-14
 
 ### Fixed
