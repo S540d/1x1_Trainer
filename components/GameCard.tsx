@@ -52,17 +52,38 @@ export function GameCard({
     return gameState.num1 * gameState.num2;
   };
 
-  const renderAnswerBox = () => (
-    <View style={styles.answerBox}>
-      <Text style={[styles.answerText, gameState.userAnswer === '' && styles.answerPlaceholder]}>
-        {gameState.userAnswer || '?'}
-      </Text>
-    </View>
-  );
+  // After a wrong answer the gap is filled with the solution, so the whole task
+  // can be read once more before moving on (#466).
+  const showSolution = gameState.isAnswerChecked && gameState.lastAnswerCorrect === false;
 
   const renderNumber = (value: number) => <Text style={styles.questionText}>{value}</Text>;
 
-  const renderQuestionMark = () => <Text style={styles.questionText}>?</Text>;
+  const renderGap = () => {
+    if (gameState.answerMode !== AnswerMode.INPUT) {
+      return showSolution ? (
+        renderNumber(getCorrectAnswer())
+      ) : (
+        <Text style={styles.questionText}>?</Text>
+      );
+    }
+    if (showSolution) {
+      return (
+        <View style={[styles.answerBox, styles.answerBoxSolution]}>
+          <Text style={styles.wrongAnswerText} aria-hidden>
+            {gameState.userAnswer}
+          </Text>
+          <Text style={[styles.answerText, styles.solutionText]}>{getCorrectAnswer()}</Text>
+        </View>
+      );
+    }
+    return (
+      <View style={styles.answerBox}>
+        <Text style={[styles.answerText, gameState.userAnswer === '' && styles.answerPlaceholder]}>
+          {gameState.userAnswer || '?'}
+        </Text>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.contentArea}>
@@ -74,31 +95,15 @@ export function GameCard({
           style={styles.questionCard}
         >
           <View style={styles.questionRow}>
-            {gameState.questionPart === 0
-              ? gameState.answerMode === AnswerMode.INPUT
-                ? renderAnswerBox()
-                : renderQuestionMark()
-              : renderNumber(gameState.num1)}
+            {gameState.questionPart === 0 ? renderGap() : renderNumber(gameState.num1)}
 
             <Text style={styles.questionText}> {operatorSymbol} </Text>
 
-            {gameState.questionPart === 1
-              ? gameState.answerMode === AnswerMode.INPUT
-                ? renderAnswerBox()
-                : renderQuestionMark()
-              : renderNumber(gameState.num2)}
+            {gameState.questionPart === 1 ? renderGap() : renderNumber(gameState.num2)}
 
             <Text style={styles.questionText}> = </Text>
 
-            {gameState.questionPart === 2 ? (
-              gameState.answerMode === AnswerMode.INPUT ? (
-                renderAnswerBox()
-              ) : (
-                renderQuestionMark()
-              )
-            ) : (
-              <Text style={styles.questionText}>{getResult()}</Text>
-            )}
+            {gameState.questionPart === 2 ? renderGap() : renderNumber(getResult())}
           </View>
 
           <View style={styles.answerArea}>
@@ -281,6 +286,20 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     color: '#fff',
+    fontFamily: DESIGN_TOKENS.FONT_NUMBER,
+  },
+  answerBoxSolution: {
+    backgroundColor: '#fff',
+  },
+  solutionText: {
+    color: '#047857',
+    lineHeight: 32,
+  },
+  wrongAnswerText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#64748B',
+    textDecorationLine: 'line-through',
     fontFamily: DESIGN_TOKENS.FONT_NUMBER,
   },
   answerPlaceholder: {
