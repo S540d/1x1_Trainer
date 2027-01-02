@@ -370,4 +370,45 @@ describe('GameCard - Button accessibility', () => {
       expect(getByText('Prüfen')).toBeTruthy();
     });
   });
+
+  describe('solution after a wrong answer (#466)', () => {
+    const wrong = { isAnswerChecked: true, lastAnswerCorrect: false };
+    const renderCard = (state: Partial<GameState>) =>
+      render(<GameCard {...defaultProps} gameState={{ ...baseGameState, ...state }} />);
+
+    it('shows the solution and keeps the wrong input in INPUT mode, hidden from screen readers', () => {
+      const { getByText } = renderCard({ ...wrong, userAnswer: '15' });
+
+      expect(getByText('12')).toBeTruthy();
+      expect(getByText('15').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('fills the gap in the choice modes', () => {
+      const { queryByText, getAllByText } = renderCard({
+        ...wrong,
+        answerMode: AnswerMode.MULTIPLE_CHOICE,
+        selectedChoice: 10,
+      });
+
+      expect(queryByText('?')).toBeNull();
+      // Once in the task, once as the highlighted choice
+      expect(getAllByText('12')).toHaveLength(2);
+    });
+
+    it('does not reveal the solution before checking', () => {
+      const { queryByText } = renderCard({ userAnswer: '15' });
+
+      expect(queryByText('12')).toBeNull();
+    });
+
+    it('leaves a correct answer unchanged', () => {
+      const { getAllByText } = renderCard({
+        isAnswerChecked: true,
+        lastAnswerCorrect: true,
+        userAnswer: '12',
+      });
+
+      expect(getAllByText('12')).toHaveLength(1);
+    });
+  });
 });
